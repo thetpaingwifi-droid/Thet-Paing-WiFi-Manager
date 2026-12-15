@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="55%" stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="108" y="118" width="296" height="210" rx="28" fill="none" stroke="#99f6e4" stroke-width="22"/>
+  <path d="M156 184h130M156 238h90" stroke="#ffffff" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="332" cy="244" r="36" fill="#22c55e"/>
+  <path d="M316 244l12 12 22-24" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="256" y="426" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="54" fill="#ffffff">TP Admin</text>
+</svg>

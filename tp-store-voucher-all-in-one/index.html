@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>TP Store & Voucher Manager</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --blue: #1d4ed8;
+      --blue-dark: #1e40af;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Myanmar", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 86px;
+    }
+    .app-shell { max-width: 540px; margin: 0 auto; min-height: 100vh; }
+    .header {
+      background: linear-gradient(135deg, #0f766e, #1d4ed8 70%, #0f172a);
+      color: #fff;
+      padding: 16px 16px 20px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .header h1 { margin: 0; font-size: 17px; }
+    .header p { margin: 3px 0 0; font-size: 11.5px; opacity: 0.88; }
+    .pill-month {
+      background: rgba(255,255,255,0.18);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .content { padding: 13px; }
+    .tab-page { display: none; }
+    .tab-page.active { display: block; }
+    .sub-page { display: none; }
+    .sub-page.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+    .stat-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+    }
+    .stat-box.hl-teal { background: #f0fdfa; border-color: #99f6e4; }
+    .stat-box.hl-blue { background: #eff6ff; border-color: #bfdbfe; }
+    .stat-label { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .stat-val { font-size: 18px; font-weight: 800; margin-top: 3px; color: var(--text); }
+    .stat-val.green { color: var(--success); }
+    .stat-val.teal { color: var(--primary); }
+    .stat-val.blue { color: var(--blue); }
+    .stat-val.amber { color: var(--warning); }
+
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 10px 0 5px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    .search-input {
+      font-size: 15.5px;
+      font-weight: 700;
+      padding: 12px 13px;
+      border: 2px solid #93c5fd;
+      background: #f8fafc;
+      letter-spacing: 0.4px;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-amber { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-outline-blue { background: #fff; color: var(--blue); border: 1.5px solid var(--blue); }
+    .btn-sm { width: auto; padding: 6px 10px; font-size: 11.5px; border-radius: 8px; margin-top: 0; }
+
+    /* Sub-tab pills */
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .sub-tab-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+    }
+    .sub-tab-btn.active {
+      background: #fff;
+      color: var(--blue);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+
+    /* Store Summary Cards */
+    .store-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+    }
+    .store-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .store-name { font-size: 15px; font-weight: 800; color: var(--text); }
+    .store-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .store-btns { display: flex; gap: 6px; flex-shrink: 0; }
+
+    .metrics-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+    .m-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 6px;
+      text-align: center;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .m-box strong { display: block; font-size: 13.5px; color: var(--text); margin-top: 2px; }
+    .m-box.used strong { color: var(--blue); }
+    .m-box.rem strong { color: var(--warning); }
+
+    .month-bar {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 9px;
+      padding: 7px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+    .month-bar strong { color: var(--success); font-size: 13px; }
+
+    /* Code Cards */
+    .code-card {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 9px;
+      background: #fff;
+    }
+    .code-card.used { border-left: 5px solid var(--success); background: #f0fdf4; }
+    .code-card.avail { border-left: 5px solid var(--blue); }
+    .code-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+    .code-str {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: 0.5px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .badge.avail { background: #dbeafe; color: var(--blue-dark); }
+    .badge.used { background: #dcfce7; color: #166534; }
+    .code-meta { font-size: 12px; color: #334155; line-height: 1.6; }
+    .code-actions { display: flex; gap: 7px; margin-top: 8px; flex-wrap: wrap; }
+
+    /* Settlement Calc */
+    .calc-box {
+      background: #f0fdfa;
+      border: 1.5px solid #99f6e4;
+      border-radius: 14px;
+      padding: 13px;
+      margin-top: 12px;
+    }
+    .calc-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 4px 0;
+    }
+    .calc-row.total {
+      border-top: 1.5px dashed #5eead4;
+      margin-top: 6px;
+      padding-top: 8px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .result-box {
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      display: none;
+    }
+
+    .hist-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 9px;
+      background: #fff;
+    }
+    .hist-top { display: flex; justify-content: space-between; font-weight: 700; font-size: 13.5px; }
+    .hist-meta { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+    .hist-money { font-size: 14.5px; font-weight: 800; color: var(--success); margin-top: 5px; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 540px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 4px 10px;
+      z-index: 50;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn span.ico { font-size: 19px; }
+    .nav-btn.active { color: var(--primary); }
+
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 100;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="header">
+      <div class="header-top">
+        <div>
+          <h1>TP Store & Voucher Manager</h1>
+          <p>ဆိုင်အလိုက် ရောင်းရကတ်၊ ငွေစာရင်းနှင့် သုံးပြီးကုဒ် စစ်ဆေးရန်</p>
+        </div>
+        <div class="pill-month" id="currentMonthBadge"></div>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- ==================== TAB 1: DASHBOARD ==================== -->
+      <div id="tab-home" class="tab-page active">
+        <div class="stat-grid">
+          <div class="stat-box hl-teal">
+            <div class="stat-label">📅 ဒီလ ရောင်းရကတ် (စုစုပေါင်း)</div>
+            <div class="stat-val teal" id="statMonthSold">0 ကတ်</div>
+          </div>
+          <div class="stat-box hl-teal">
+            <div class="stat-label">💵 ဒီလ ရောင်းရငွေ (စုစုပေါင်း)</div>
+            <div class="stat-val green" id="statMonthMoney">0 Ks</div>
+          </div>
+          <div class="stat-box hl-blue">
+            <div class="stat-label">✅ သုံးပြီးကုဒ် (စာရင်းသွင်းပြီး)</div>
+            <div class="stat-val blue" id="statCodesUsed">0 / 0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">📦 ဆိုင်များတွင် လက်ကျန်ကတ်</div>
+            <div class="stat-val amber" id="statInStock">0 ကတ်</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>🏪 ဆိုင်အလိုက် ရောင်းအားနှင့် ကုဒ်အခြေအနေ</span>
+            <button class="btn btn-outline btn-sm" onclick="switchTab('codes'); switchSubTab('import');">+ ကုဒ်ထည့်</button>
+          </div>
+          <div id="dashboardStoreList"></div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 2: CODE TRACKER ==================== -->
+      <div id="tab-codes" class="tab-page">
+        <div class="sub-tabs">
+          <button class="sub-tab-btn active" id="subbtn-search" onclick="switchSubTab('search')">🔍 ကုဒ်ရှာ / ကြည့်</button>
+          <button class="sub-tab-btn" id="subbtn-import" onclick="switchSubTab('import')">📥 ကုဒ်ထည့်</button>
+          <button class="sub-tab-btn" id="subbtn-check" onclick="switchSubTab('check')">✅ သုံးပြီးတိုက်စစ်</button>
+        </div>
+
+        <!-- SUB 1: SEARCH & LIST -->
+        <div id="sub-search" class="sub-page active">
+          <div class="card">
+            <div class="card-title">
+              <span>🔍 ဘယ်ကဒ်တွေ သုံးပြီးပြီလဲ စစ်ရန်</span>
+              <button class="btn btn-outline-blue btn-sm" onclick="copyFilteredCodes()">📋 စာရင်း Copy</button>
+            </div>
+            <input
+              type="text"
+              id="searchInput"
+              class="search-input"
+              placeholder="Voucher Code ရိုက်ရှာပါ..."
+              oninput="renderSearch()"
+            />
+            <div class="row-2" style="margin-top:8px;">
+              <select id="searchStoreFilter" onchange="renderSearch()">
+                <option value="ALL">ဆိုင်အားလုံး</option>
+              </select>
+              <select id="searchStatusFilter" onchange="renderSearch()">
+                <option value="ALL">အားလုံး (သုံးပြီး + ကျန်)</option>
+                <option value="used">✅ သုံးပြီး (Used) သီးသန့်</option>
+                <option value="avail">🔵 မသုံးရသေး (Available)</option>
+              </select>
+            </div>
+            <div id="searchSummaryLine" style="font-size:12px; color:var(--muted); margin-top:8px; font-weight:700;"></div>
+          </div>
+          <div id="searchResults"></div>
+        </div>
+
+        <!-- SUB 2: BULK IMPORT CODES -->
+        <div id="sub-import" class="sub-page">
+          <div class="card">
+            <div class="card-title">📥 ဆိုင်သို့ Voucher Code များ ထည့်သွင်းရန်</div>
+            <label class="field-label">ကုဒ်ပေးမည့် ဆိုင်ကို ရွေးပါ</label>
+            <select id="importStoreSelect"></select>
+
+            <div class="row-2">
+              <div>
+                <label class="field-label">ဆိုင်သို့ ပေးသည့်ရက်စွဲ</label>
+                <input type="date" id="importDate" />
+              </div>
+              <div>
+                <label class="field-label">မှတ်ချက် (ဥပမာ - Batch 1)</label>
+                <input type="text" id="importNote" placeholder="မထည့်လည်းရ" />
+              </div>
+            </div>
+
+            <label class="field-label">Voucher Code များ Paste ချပါ (တစ်ကြောင်း ၁ ကုဒ် သို့မဟုတ် Space/Comma ခြား၍)</label>
+            <textarea
+              id="importTextarea"
+              rows="6"
+              placeholder="849201&#10;849202&#10;849203&#10;..."
+              oninput="updatePasteCount()"
+            ></textarea>
+            <div id="pasteCountInfo" style="font-size:12px; color:var(--blue); font-weight:700; margin-top:5px;">
+              ထည့်ထားသော ကုဒ်: 0 ခု
+            </div>
+
+            <button class="btn btn-blue" onclick="importCodes()">✅ ဆိုင်စာရင်းထဲ ကုဒ်များ သိမ်းမည်</button>
+            <div id="importResultBox" class="result-box"></div>
+          </div>
+        </div>
+
+        <!-- SUB 3: BULK CHECK USED -->
+        <div id="sub-check" class="sub-page">
+          <div class="card">
+            <div class="card-title">✅ Ruijie မှ သုံးပြီးကုဒ်များ တိုက်စစ်ရန်</div>
+            <p style="font-size:12px; color:var(--muted); margin:0 0 8px; line-height:1.5;">
+              Ruijie Cloud ထဲက သုံးပြီးသား (Used) ကုဒ်တွေကို Copy ကူးပြီး ဒီမှာ Paste ချလိုက်ရင် <strong>ဘယ်ဆိုင်က ကုဒ်ဘယ်နှစ်ခု သုံးပြီးပြီလဲ (ငွေဘယ်လောက်ကျလဲ)</strong> ချက်ချင်း ခွဲထုတ်ပြပေးပါမည်။
+            </p>
+
+            <label class="field-label">သုံးသွားသည့် ရက်စွဲ (မှတ်တမ်းတင်ရန်)</label>
+            <input type="date" id="checkUsedDate" />
+
+            <label class="field-label">သုံးပြီးကုဒ်များ Paste ချပါ</label>
+            <textarea
+              id="checkTextarea"
+              rows="6"
+              placeholder="Ruijie Cloud မှ သုံးပြီးကုဒ်များကို ဒီမှာ Paste ချပါ..."
+            ></textarea>
+
+            <div class="row-2">
+              <button class="btn btn-outline-blue" onclick="runBulkCheck(false)">🔍 တိုက်စစ်ရုံပဲကြည့်မည်</button>
+              <button class="btn btn-success" onclick="runBulkCheck(true)">✅ သုံးပြီးအဖြစ် မှတ်မည်</button>
+            </div>
+            <div id="checkResultBox" class="result-box"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 3: SETTLEMENT ==================== -->
+      <div id="tab-settle" class="tab-page">
+        <div class="card">
+          <div class="card-title">💰 လကုန် ငွေရှင်းတွက်ချက်ရန်</div>
+          <label class="field-label">ငွေရှင်းမည့် ဆိုင်ကို ရွေးပါ</label>
+          <select id="settleStoreSelect" onchange="loadSettleStore()"></select>
+
+          <div id="settleStockInfo" style="margin-top:10px; font-size:12.5px; color:var(--text); background:#f8fafc; padding:10px; border-radius:10px; border:1px solid var(--border); line-height:1.6;"></div>
+
+          <button type="button" id="autoFillRemBtn" class="btn btn-amber" style="display:none;" onclick="applyTrackedRemaining()">
+            ⚡ သုံးပြီးကုဒ်စာရင်းအတိုင်း လက်ကျန်ကတ် အလိုအလျောက်ဖြည့်မည်
+          </button>
+
+          <div class="row-2">
+            <div>
+              <label class="field-label">လက်ကျန်ကတ် (အရေအတွက်)</label>
+              <input type="number" id="remQty" value="0" min="0" oninput="calcSettlement()" />
+            </div>
+            <div>
+              <label class="field-label">ဆိုင်ကော်မရှင် (၁ ကတ်/ကျပ်)</label>
+              <input type="number" id="settleComm" value="0" min="0" oninput="calcSettlement()" />
+            </div>
+          </div>
+
+          <div class="calc-box">
+            <div class="calc-row"><span>ပေးထားသော ကတ်:</span><strong id="cGiven">0 ကတ်</strong></div>
+            <div class="calc-row"><span>လက်ကျန်ကတ်:</span><strong id="cRem">0 ကတ်</strong></div>
+            <div class="calc-row"><span>ဒီလ ရောင်းရကတ်:</span><strong id="cSold" style="color:var(--primary);">0 ကတ်</strong></div>
+            <div class="calc-row"><span>စုစုပေါင်း ရောင်းရငွေ:</span><strong id="cGross">0 Ks</strong></div>
+            <div class="calc-row"><span>ဆိုင်ကော်မရှင် နှုတ်ငွေ:</span><strong id="cComm">- 0 Ks</strong></div>
+            <div class="calc-row total"><span>ကောက်ခံရမည့် အသားတင်ငွေ:</span><span id="cNet">0 Ks</span></div>
+          </div>
+
+          <div class="row-2" style="margin-top:6px;">
+            <button class="btn btn-outline" onclick="copySettlementText()">📋 ပြေစာ Copy</button>
+            <button class="btn btn-success" onclick="confirmSettlement()">✅ ငွေရှင်းပြီး သိမ်းမည်</button>
+          </div>
+          <p style="font-size:11px; color:var(--muted); margin:8px 0 0; line-height:1.5;">
+            * "ငွေရှင်းပြီး သိမ်းမည်" နှိပ်လိုက်ပါက ဒီဆိုင်၏ ဒီလရောင်းရကတ်နှင့် ငွေပမာဏကို မှတ်တမ်းတင်ပြီး လက်ကျန်ကတ်များကို နောက်လစာရင်းအဖြစ် ချန်ထားပေးပါမည်။
+          </p>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 4: STORES, HISTORY & SETTINGS ==================== -->
+      <div id="tab-more" class="tab-page">
+        <div class="card">
+          <div class="card-title">➕ စတိုးဆိုင်အသစ် ထည့်ရန်</div>
+          <div class="row-2">
+            <div>
+              <label class="field-label">ဆိုင်နာမည်</label>
+              <input type="text" id="newStoreName" placeholder="ဥပမာ - ဦးဘ စတိုး" />
+            </div>
+            <div>
+              <label class="field-label">ဖုန်း / ရွာနာမည်</label>
+              <input type="text" id="newStorePhone" placeholder="ဥပမာ - 09-xxxx" />
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="addStore()">🏪 ဆိုင်အသစ် သိမ်းမည်</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📦 ကုဒ်မထည့်ဘဲ ကတ်အရေအတွက် သီးသန့်ထပ်ပေးရန်</div>
+          <div class="row-2">
+            <div>
+              <label class="field-label">ဆိုင်ရွေးပါ</label>
+              <select id="manualIssueStoreSelect"></select>
+            </div>
+            <div>
+              <label class="field-label">ကတ်အရေအတွက်</label>
+              <input type="number" id="manualIssueQty" value="100" min="1" />
+            </div>
+          </div>
+          <button class="btn btn-outline" onclick="manualIssueCards()">+ ကတ်အရေအတွက် ပေါင်းထည့်မည်</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📋 ဆိုင်စာရင်းများ စီမံရန်</div>
+          <div id="manageStoreList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>🧾 ငွေရှင်းနှင့် ကတ်ပေးမှတ်တမ်း</span>
+            <select id="histFilter" style="width:auto; padding:5px 8px; font-size:12px;" onchange="renderHistory()">
+              <option value="ALL">ဆိုင်အားလုံး</option>
+            </select>
+          </div>
+          <div id="historyList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">⚙️ ဈေးနှုန်းနှင့် Backup</div>
+          <div class="row-2">
+            <div>
+              <label class="field-label">၁ လကတ် ဈေး (ကျပ်)</label>
+              <input type="number" id="cfgPrice" />
+            </div>
+            <div>
+              <label class="field-label">ပုံမှန် ကော်မရှင် (၁ ကတ်/ကျပ်)</label>
+              <input type="number" id="cfgComm" />
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="saveSettings()">💾 ဆက်တင်သိမ်းမည်</button>
+
+          <div class="row-2" style="margin-top:8px;">
+            <button class="btn btn-outline" onclick="exportBackup()">⬇️ Backup ယူမည်</button>
+            <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">⬆️ Backup ပြန်ထည့်</button>
+          </div>
+          <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(event)" />
+          <button class="btn btn-danger" onclick="clearAllCodes()">🗑️ ကုဒ်စာရင်းအားလုံး ဖျက်မည်</button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" id="nav-home" onclick="switchTab('home')">
+        <span class="ico">📊</span><span>ခြုံငုံ</span>
+      </button>
+      <button class="nav-btn" id="nav-codes" onclick="switchTab('codes')">
+        <span class="ico">🔍</span><span>ကုဒ်စစ်/ထည့်</span>
+      </button>
+      <button class="nav-btn" id="nav-settle" onclick="switchTab('settle')">
+        <span class="ico">💰</span><span>ငွေရှင်းရန်</span>
+      </button>
+      <button class="nav-btn" id="nav-more" onclick="switchTab('more')">
+        <span class="ico">🏪</span><span>ဆိုင်/မှတ်တမ်း</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "tp_store_voucher_all_in_one_v1";
+
+    function todayISO() {
+      const d = new Date();
+      const tzOffset = d.getTimezoneOffset() * 60000;
+      return new Date(d - tzOffset).toISOString().slice(0, 10);
+    }
+
+    function getCurrentMonthKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function defaultData() {
+      return {
+        settings: { price: 7000, defaultComm: 0 },
+        stores: [
+          { id: "s1", name: "ဆိုင် (၁) - စတိုးဆိုင် ၁", phone: "", stock: 0 },
+          { id: "s2", name: "ဆိုင် (၂) - စတိုးဆိုင် ၂", phone: "", stock: 0 },
+          { id: "s3", name: "ဆိုင် (၃) - စတိုးဆိုင် ၃", phone: "", stock: 0 },
+          { id: "s4", name: "ဆိုင် (၄) - စတိုးဆိုင် ၄", phone: "", stock: 0 },
+          { id: "s5", name: "ဆိုင် (၅) - စတိုးဆိုင် ၅", phone: "", stock: 0 }
+        ],
+        codes: {},
+        history: []
+      };
+    }
+
+    let db = loadDB();
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : defaultData();
+      } catch {
+        return defaultData();
+      }
+    }
+
+    function saveDB() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    function fmt(n) {
+      return Number(n || 0).toLocaleString("en-US");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2300);
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg));
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(successMsg);
+      }
+    }
+
+    function getStoreName(storeId) {
+      const s = db.stores.find(x => x.id === storeId);
+      return s ? s.name : "ဖျက်ထားသောဆိုင်";
+    }
+
+    function parseCodes(rawText) {
+      return rawText
+        .split(/[\s,;\t]+/)
+        .map(s => s.trim())
+        .filter(s => s.length > 0);
+    }
+
+    function switchTab(tab, pushHistory = true) {
+      document.querySelectorAll(".tab-page").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + tab).classList.add("active");
+      document.getElementById("nav-" + tab).classList.add("active");
+      if (pushHistory && location.hash !== "#" + tab) {
+        history.pushState({ tab }, "", "#" + tab);
+      }
+      renderAll();
+    }
+
+    function switchSubTab(sub) {
+      document.querySelectorAll(".sub-page").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".sub-tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("sub-" + sub).classList.add("active");
+      document.getElementById("subbtn-" + sub).classList.add("active");
+    }
+
+    window.addEventListener("popstate", (e) => {
+      switchTab((e.state && e.state.tab) ? e.state.tab : "home", false);
+    });
+
+    /* ==================== CODE TRACKER LOGIC ==================== */
+    function updatePasteCount() {
+      const list = parseCodes(document.getElementById("importTextarea").value);
+      const unique = new Set(list.map(c => c.toUpperCase())).size;
+      document.getElementById("pasteCountInfo").textContent = `ထည့်ထားသော ကုဒ်: ${unique} ခု`;
+    }
+
+    function importCodes() {
+      const storeId = document.getElementById("importStoreSelect").value;
+      const issuedDate = document.getElementById("importDate").value || todayISO();
+      const note = document.getElementById("importNote").value.trim();
+      const raw = document.getElementById("importTextarea").value;
+      const list = parseCodes(raw);
+
+      if (!storeId) return showToast("ဆိုင်အရင်ရွေးပါ");
+      if (list.length === 0) return showToast("Voucher Code များ ထည့်ပါ");
+
+      const store = db.stores.find(s => s.id === storeId);
+      let added = 0;
+      let duplicates = [];
+
+      list.forEach(c => {
+        const key = c.toUpperCase();
+        if (db.codes[key]) {
+          duplicates.push(`${c} (${getStoreName(db.codes[key].storeId)})`);
+        } else {
+          db.codes[key] = {
+            code: c,
+            storeId,
+            issuedDate,
+            note,
+            used: false,
+            usedDate: ""
+          };
+          added++;
+        }
+      });
+
+      if (added > 0 && store) {
+        store.stock += added;
+        db.history.unshift({
+          id: "h_" + Date.now(),
+          type: "ISSUE",
+          monthKey: getCurrentMonthKey(),
+          date: new Date().toLocaleString(),
+          storeId: store.id,
+          storeName: store.name,
+          qty: added,
+          note: note ? `ကုဒ် ${added} ခု (${note})` : `ကုဒ် ${added} ခု ထည့်သွင်း`
+        });
+      }
+
+      saveDB();
+      document.getElementById("importTextarea").value = "";
+      updatePasteCount();
+
+      const box = document.getElementById("importResultBox");
+      box.style.display = "block";
+      box.innerHTML = `
+        <strong>✅ သိမ်းဆည်းပြီးပါပြီ</strong><br/>
+        • ဆိုင်: <strong>${getStoreName(storeId)}</strong><br/>
+        • ပေးသည့်ရက်: <strong>${issuedDate}</strong><br/>
+        • အသစ်ထည့်ပြီး: <strong>${added} ကုဒ်</strong> (လက်ကျန်စာရင်းထဲ အလိုအလျောက် ပေါင်းထည့်ပြီး)
+        ${duplicates.length > 0 ? `<br/><span style="color:var(--danger);">• ထပ်နေ၍ ချန်ခဲ့သောကုဒ် (${duplicates.length} ခု): ${duplicates.slice(0, 8).join(", ")}${duplicates.length > 8 ? " ..." : ""}</span>` : ""}
+      `;
+      showToast(`${added} ကုဒ် သိမ်းပြီးပါပြီ`);
+      renderAll();
+    }
+
+    function toggleUsed(codeKey) {
+      const item = db.codes[codeKey];
+      if (!item) return;
+      if (item.used) {
+        item.used = false;
+        item.usedDate = "";
+        showToast("မသုံးရသေး အဖြစ် ပြန်ပြောင်းပြီးပါပြီ");
+      } else {
+        item.used = true;
+        item.usedDate = todayISO();
+        showToast("သုံးပြီး (Used) မှတ်တမ်းတင်ပြီးပါပြီ");
+      }
+      saveDB();
+      renderAll();
+    }
+
+    function editUsedDate(codeKey) {
+      const item = db.codes[codeKey];
+      if (!item) return;
+      const newDate = prompt("သုံးသွားသည့် ရက်စွဲ ထည့်ပါ (YYYY-MM-DD)", item.usedDate || todayISO());
+      if (newDate === null) return;
+      item.used = true;
+      item.usedDate = newDate.trim() || todayISO();
+      saveDB();
+      showToast("ရက်စွဲ ပြင်ပြီးပါပြီ");
+      renderAll();
+    }
+
+    function deleteCode(codeKey) {
+      if (!confirm(`ကုဒ် ${codeKey} ကို ဖျက်မှာ သေချာပါသလား?`)) return;
+      const item = db.codes[codeKey];
+      if (item && !item.used) {
+        const store = db.stores.find(s => s.id === item.storeId);
+        if (store && store.stock > 0) store.stock -= 1;
+      }
+      delete db.codes[codeKey];
+      saveDB();
+      showToast("ကုဒ်ကို ဖျက်ပြီးပါပြီ");
+      renderAll();
+    }
+
+    function runBulkCheck(markAsUsed) {
+      const raw = document.getElementById("checkTextarea").value;
+      const usedDate = document.getElementById("checkUsedDate").value || todayISO();
+      const list = Array.from(new Set(parseCodes(raw)));
+      if (list.length === 0) return showToast("တိုက်စစ်မည့် ကုဒ်များ ထည့်ပါ");
+
+      const storeCounts = {};
+      let matched = 0;
+      let notFound = [];
+
+      list.forEach(c => {
+        const key = c.toUpperCase();
+        const item = db.codes[key];
+        if (item) {
+          matched++;
+          const sName = getStoreName(item.storeId);
+          storeCounts[sName] = (storeCounts[sName] || 0) + 1;
+          if (markAsUsed) {
+            item.used = true;
+            if (!item.usedDate) item.usedDate = usedDate;
+          }
+        } else {
+          notFound.push(c);
+        }
+      });
+
+      if (markAsUsed) saveDB();
+
+      const breakdownHtml = Object.keys(storeCounts).length > 0
+        ? Object.entries(storeCounts).map(([name, cnt]) =>
+            `• <strong>${name}</strong>: <strong>${cnt} ကုဒ်</strong> (${fmt(cnt * db.settings.price)} Ks)`
+          ).join("<br/>")
+        : "ကိုက်ညီသောကုဒ် မတွေ့ပါ။";
+
+      const box = document.getElementById("checkResultBox");
+      box.style.display = "block";
+      box.innerHTML = `
+        <strong>${markAsUsed ? "✅ သုံးပြီး မှတ်တမ်းတင်ပြီးပါပြီ" : "🔍 တိုက်စစ်မှု ရလဒ်"}</strong><br/>
+        • စစ်ဆေးသည့်ကုဒ်: ${list.length} ခု | စာရင်းထဲတွေ့: <strong>${matched} ခု</strong><br/>
+        <div style="margin:6px 0; padding:8px; background:#fff; border-radius:8px; border:1px solid #dbeafe;">
+          ${breakdownHtml}
+        </div>
+        ${notFound.length > 0 ? `<span style="color:var(--danger);">• စာရင်းထဲမရှိသောကုဒ် (${notFound.length} ခု): ${notFound.slice(0, 10).join(", ")}${notFound.length > 10 ? " ..." : ""}</span>` : ""}
+      `;
+
+      if (markAsUsed) {
+        showToast(`${matched} ကုဒ်ကို သုံးပြီးအဖြစ် မှတ်ပြီးပါပြီ`);
+        renderAll();
+      }
+    }
+
+    function getFilteredCodes() {
+      const q = document.getElementById("searchInput").value.trim().toUpperCase();
+      const sFilter = document.getElementById("searchStoreFilter").value;
+      const stFilter = document.getElementById("searchStatusFilter").value;
+
+      return Object.values(db.codes).filter(item => {
+        if (q && !item.code.toUpperCase().includes(q)) return false;
+        if (sFilter !== "ALL" && item.storeId !== sFilter) return false;
+        if (stFilter === "avail" && item.used) return false;
+        if (stFilter === "used" && !item.used) return false;
+        return true;
+      });
+    }
+
+    function copyFilteredCodes() {
+      const list = getFilteredCodes();
+      if (list.length === 0) return showToast("Copy ကူးရန် ကုဒ်မရှိပါ");
+      const sFilter = document.getElementById("searchStoreFilter").value;
+      const storeLabel = sFilter === "ALL" ? "ဆိုင်အားလုံး" : getStoreName(sFilter);
+      const header = `📋 TP WiFi ကုဒ်စာရင်း (${storeLabel} - ${list.length} ခု)`;
+      const lines = list.map(x => `${x.code} | ${getStoreName(x.storeId)} | ${x.used ? "သုံးပြီး (" + (x.usedDate || "") + ")" : "မသုံးရသေး"}`);
+      copyText([header, ...lines].join("\n"), `${list.length} ကုဒ် Copy ကူးပြီးပါပြီ`);
+    }
+
+    function renderSearch() {
+      const all = Object.values(db.codes);
+      const filtered = getFilteredCodes();
+      const usedInFilter = filtered.filter(x => x.used).length;
+      const availInFilter = filtered.length - usedInFilter;
+
+      document.getElementById("searchSummaryLine").textContent =
+        `ပြသထားသော စာရင်း: ${filtered.length} ခု (✅ သုံးပြီး ${usedInFilter} | 🔵 ကျန် ${availInFilter})`;
+
+      const container = document.getElementById("searchResults");
+      if (all.length === 0) {
+        container.innerHTML = `
+          <div class="card" style="text-align:center; color:var(--muted); font-size:13px;">
+            ကုဒ်များ မထည့်ရသေးပါ။<br/>အပေါ်က <strong>📥 ကုဒ်ထည့်</strong> ကို နှိပ်ပြီး ဆိုင်အလိုက် ကုဒ်များ ထည့်ပါ။
+          </div>`;
+        return;
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="card" style="text-align:center; color:var(--danger); font-size:13px; font-weight:700;">
+            ကိုက်ညီသော ကုဒ် မတွေ့ပါ။
+          </div>`;
+        return;
+      }
+
+      const displayList = filtered.slice(0, 60);
+      container.innerHTML = displayList.map(item => {
+        const key = item.code.toUpperCase();
+        return `
+          <div class="code-card ${item.used ? "used" : "avail"}">
+            <div class="code-top">
+              <div class="code-str">${item.code}</div>
+              <span class="badge ${item.used ? "used" : "avail"}">${item.used ? "✅ သုံးပြီး (Used)" : "🔵 မသုံးရသေး"}</span>
+            </div>
+            <div class="code-meta">
+              🏪 <strong>ဆိုင်:</strong> ${getStoreName(item.storeId)}<br/>
+              📅 <strong>ပေးသည့်ရက်:</strong> ${item.issuedDate}${item.note ? ` (${item.note})` : ""}
+              ${item.used ? `<br/>🕒 <strong>သုံးသွားသည့်ရက်:</strong> ${item.usedDate || "မှတ်တမ်းတင်ပြီး"}` : ""}
+            </div>
+            <div class="code-actions">
+              <button class="btn ${item.used ? "btn-outline" : "btn-success"} btn-sm" onclick="toggleUsed('${key}')">
+                ${item.used ? "↩️ မသုံးရသေး ပြန်ပြောင်း" : "✅ သုံးပြီး မှတ်မည်"}
+              </button>
+              <button class="btn btn-outline-blue btn-sm" onclick="editUsedDate('${key}')">📅 ရက်စွဲပြင်</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteCode('${key}')">ဖျက်</button>
+            </div>
+          </div>`;
+      }).join("") + (filtered.length > 60 ? `<div style="text-align:center; font-size:12px; color:var(--muted); padding:8px;">စုစုပေါင်း ${filtered.length} ကုဒ်တွေ့ရှိပါသည် (အပေါ်ဆုံး ၆၀ ကိုသာ ပြထားသည်)</div>` : "");
+    }
+
+    function viewStoreCodes(storeId, status = "ALL") {
+      switchTab("codes");
+      switchSubTab("search");
+      document.getElementById("searchStoreFilter").value = storeId;
+      document.getElementById("searchStatusFilter").value = status;
+      document.getElementById("searchInput").value = "";
+      renderSearch();
+    }
+
+    /* ==================== STORE & SETTLEMENT LOGIC ==================== */
+    function addStore() {
+      const name = document.getElementById("newStoreName").value.trim();
+      const phone = document.getElementById("newStorePhone").value.trim();
+      if (!name) return showToast("ဆိုင်နာမည် ရိုက်ထည့်ပါ");
+      db.stores.push({ id: "s_" + Date.now(), name, phone, stock: 0 });
+      saveDB();
+      document.getElementById("newStoreName").value = "";
+      document.getElementById("newStorePhone").value = "";
+      showToast("ဆိုင်အသစ် ထည့်ပြီးပါပြီ");
+      renderAll();
+    }
+
+    function deleteStore(id) {
+      if (!confirm("ဒီဆိုင်ကို ဖျက်မှာ သေချာပါသလား?")) return;
+      db.stores = db.stores.filter(s => s.id !== id);
+      saveDB();
+      showToast("ဆိုင်ကို ဖျက်ပြီးပါပြီ");
+      renderAll();
+    }
+
+    function manualIssueCards() {
+      const storeId = document.getElementById("manualIssueStoreSelect").value;
+      const qty = Math.max(0, parseInt(document.getElementById("manualIssueQty").value) || 0);
+      if (!storeId || qty === 0) return showToast("ဆိုင်နှင့် အရေအတွက် မှန်ကန်စွာထည့်ပါ");
+      const store = db.stores.find(s => s.id === storeId);
+      store.stock += qty;
+      db.history.unshift({
+        id: "h_" + Date.now(),
+        type: "ISSUE",
+        monthKey: getCurrentMonthKey(),
+        date: new Date().toLocaleString(),
+        storeId: store.id,
+        storeName: store.name,
+        qty,
+        note: "အရေအတွက် သီးသန့်ပေါင်းထည့်"
+      });
+      saveDB();
+      showToast(`${store.name} သို့ ${fmt(qty)} ကတ် ထည့်ပြီးပါပြီ`);
+      renderAll();
+    }
+
+    function goSettle(storeId) {
+      switchTab("settle");
+      document.getElementById("settleStoreSelect").value = storeId;
+      loadSettleStore();
+    }
+
+    function getStoreCodeStats(storeId) {
+      const sCodes = Object.values(db.codes).filter(c => c.storeId === storeId);
+      const used = sCodes.filter(c => c.used).length;
+      const avail = sCodes.length - used;
+      return { total: sCodes.length, used, avail };
+    }
+
+    let currentTrackedRem = null;
+
+    function loadSettleStore() {
+      const storeId = document.getElementById("settleStoreSelect").value;
+      const store = db.stores.find(s => s.id === storeId);
+      const info = document.getElementById("settleStockInfo");
+      const autoBtn = document.getElementById("autoFillRemBtn");
+
+      if (!store) {
+        info.innerHTML = "ဆိုင်မရှိသေးပါ။";
+        autoBtn.style.display = "none";
+        return;
+      }
+
+      const cs = getStoreCodeStats(store.id);
+      let html = `📦 လက်ရှိစာရင်းရှိ ကတ်စုစုပေါင်း: <strong>${fmt(store.stock)} ကတ်</strong>`;
+      if (cs.total > 0) {
+        html += `<br/>🔍 ကုဒ်စစ်မှတ်တမ်း: သုံးပြီး <strong>${fmt(cs.used)} ကုဒ်</strong> | မသုံးရသေး <strong>${fmt(cs.avail)} ကုဒ်</strong>`;
+        currentTrackedRem = Math.min(store.stock, cs.avail);
+        autoBtn.style.display = "inline-flex";
+      } else {
+        currentTrackedRem = null;
+        autoBtn.style.display = "none";
+      }
+      info.innerHTML = html;
+
+      document.getElementById("remQty").value = store.stock;
+      document.getElementById("settleComm").value = db.settings.defaultComm || 0;
+      calcSettlement();
+    }
+
+    function applyTrackedRemaining() {
+      if (currentTrackedRem === null) return;
+      document.getElementById("remQty").value = currentTrackedRem;
+      calcSettlement();
+      showToast(`မသုံးရသေးသည့် လက်ကျန် ${currentTrackedRem} ကတ် ဖြည့်ပြီးပါပြီ`);
+    }
+
+    function getCalcValues() {
+      const storeId = document.getElementById("settleStoreSelect").value;
+      const store = db.stores.find(s => s.id === storeId);
+      if (!store) return null;
+
+      let rem = Math.max(0, parseInt(document.getElementById("remQty").value) || 0);
+      if (rem > store.stock) rem = store.stock;
+
+      const sold = store.stock - rem;
+      const commPerCard = Math.max(0, parseInt(document.getElementById("settleComm").value) || 0);
+      const gross = sold * db.settings.price;
+      const totalComm = sold * commPerCard;
+      const net = Math.max(0, gross - totalComm);
+
+      return { store, given: store.stock, rem, sold, gross, totalComm, net, commPerCard };
+    }
+
+    function calcSettlement() {
+      const c = getCalcValues();
+      if (!c) return;
+      document.getElementById("cGiven").textContent = `${fmt(c.given)} ကတ်`;
+      document.getElementById("cRem").textContent = `${fmt(c.rem)} ကတ်`;
+      document.getElementById("cSold").textContent = `${fmt(c.sold)} ကတ်`;
+      document.getElementById("cGross").textContent = `${fmt(c.gross)} Ks`;
+      document.getElementById("cComm").textContent = `- ${fmt(c.totalComm)} Ks`;
+      document.getElementById("cNet").textContent = `${fmt(c.net)} Ks`;
+    }
+
+    function copySettlementText() {
+      const c = getCalcValues();
+      if (!c) return;
+      const text = [
+        `🧾 Thet Paing WiFi ငွေရှင်းပြေစာ (၇,၀၀၀ တန်ကတ်)`,
+        `🏪 ဆိုင်: ${c.store.name}`,
+        `📅 ရက်စွဲ: ${new Date().toLocaleDateString()}`,
+        `--------------------`,
+        `• ပေးထားကတ်: ${fmt(c.given)} ကတ်`,
+        `• လက်ကျန်ကတ်: ${fmt(c.rem)} ကတ်`,
+        `• ရောင်းရကတ်: ${fmt(c.sold)} ကတ်`,
+        `--------------------`,
+        `စုစုပေါင်းရောင်းရငွေ: ${fmt(c.gross)} Ks`,
+        c.totalComm > 0 ? `ဆိုင်ကော်မရှင်: -${fmt(c.totalComm)} Ks` : null,
+        `✅ ရှင်းရမည့်ငွေ: ${fmt(c.net)} Ks`
+      ].filter(Boolean).join("\n");
+      copyText(text, "ငွေရှင်းပြေစာ Copy ကူးပြီးပါပြီ");
+    }
+
+    function confirmSettlement() {
+      const c = getCalcValues();
+      if (!c) return;
+      if (c.sold === 0) {
+        return showToast("ရောင်းရသည့်ကတ် ၀ ဖြစ်နေပါသည် (လက်ကျန်ကတ်ကို ပြင်ထည့်ပါ)");
+      }
+      if (!confirm(`${c.store.name} အတွက် ${fmt(c.sold)} ကတ် (${fmt(c.net)} Ks) ငွေရှင်းပြီးကြောင်း သိမ်းမလား?`)) return;
+
+      db.history.unshift({
+        id: "h_" + Date.now(),
+        type: "SETTLE",
+        monthKey: getCurrentMonthKey(),
+        date: new Date().toLocaleString(),
+        storeId: c.store.id,
+        storeName: c.store.name,
+        given: c.given,
+        rem: c.rem,
+        sold: c.sold,
+        gross: c.gross,
+        comm: c.totalComm,
+        net: c.net
+      });
+
+      c.store.stock = c.rem;
+      saveDB();
+      showToast("ငွေရှင်းမှတ်တမ်း သိမ်းပြီးပါပြီ!");
+      renderAll();
+      loadSettleStore();
+    }
+
+    function saveSettings() {
+      db.settings.price = Math.max(0, parseInt(document.getElementById("cfgPrice").value) || 7000);
+      db.settings.defaultComm = Math.max(0, parseInt(document.getElementById("cfgComm").value) || 0);
+      saveDB();
+      showToast("ဆက်တင် သိမ်းပြီးပါပြီ");
+      renderAll();
+    }
+
+    function clearAllCodes() {
+      if (!confirm("သိမ်းထားတဲ့ ကုဒ်စာရင်းအားလုံးကို အပြီးဖျက်မှာ သေချာပါသလား?")) return;
+      db.codes = {};
+      saveDB();
+      showToast("ကုဒ်စာရင်းအားလုံး ဖျက်ပြီးပါပြီ");
+      renderAll();
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `tp-admin-backup-${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup ဖိုင် ဒေါင်းလုဒ်ဆွဲပြီးပါပြီ");
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.stores) throw new Error();
+          db = {
+            settings: parsed.settings || { price: 7000, defaultComm: 0 },
+            stores: parsed.stores || [],
+            codes: parsed.codes || {},
+            history: parsed.history || []
+          };
+          saveDB();
+          showToast("Backup ပြန်ထည့်ပြီးပါပြီ");
+          renderAll();
+        } catch {
+          showToast("Backup ဖိုင် မမှန်ကန်ပါ");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderHistory() {
+      const filter = document.getElementById("histFilter").value;
+      const list = db.history.filter(h => filter === "ALL" || h.storeId === filter);
+      const el = document.getElementById("historyList");
+      if (list.length === 0) {
+        el.innerHTML = '<div style="text-align:center; color:var(--muted); padding:14px; font-size:13px;">မှတ်တမ်း မရှိသေးပါ။</div>';
+        return;
+      }
+      el.innerHTML = list.map(h => {
+        if (h.type === "ISSUE") {
+          return `
+            <div class="hist-item" style="border-left:4px solid var(--blue);">
+              <div class="hist-top"><span>📦 ကတ်ပေး: ${h.storeName}</span><span style="font-size:11px; color:var(--muted);">${h.date}</span></div>
+              <div class="hist-meta">+${fmt(h.qty)} ကတ် ${h.note ? `(${h.note})` : ""}</div>
+            </div>`;
+        }
+        return `
+          <div class="hist-item" style="border-left:4px solid var(--success);">
+            <div class="hist-top"><span>💰 ငွေရှင်း: ${h.storeName}</span><span style="font-size:11px; color:var(--muted);">${h.date}</span></div>
+            <div class="hist-meta">
+              ပေးထား ${fmt(h.given)} | <strong>ရောင်းရ ${fmt(h.sold)} ကတ်</strong> | ကျန် ${fmt(h.rem)} ကတ်
+              ${h.comm > 0 ? `<br/>ကော်မရှင်နှုတ်: ${fmt(h.comm)} Ks` : ""}
+            </div>
+            <div class="hist-money">ကောက်ခံရရှိငွေ: ${fmt(h.net)} Ks</div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderAll() {
+      const curMonth = getCurrentMonthKey();
+      document.getElementById("currentMonthBadge").textContent = new Date().toLocaleDateString("en-GB", { month: "short", year: "numeric" });
+
+      const allCodes = Object.values(db.codes);
+      const totalCodesUsed = allCodes.filter(c => c.used).length;
+      const totalStock = db.stores.reduce((a, s) => a + s.stock, 0);
+
+      const settles = db.history.filter(h => h.type === "SETTLE");
+      const monthSettles = settles.filter(h => h.monthKey === curMonth);
+      const monthSold = monthSettles.reduce((a, h) => a + h.sold, 0);
+      const monthMoney = monthSettles.reduce((a, h) => a + h.net, 0);
+
+      document.getElementById("statMonthSold").textContent = `${fmt(monthSold)} ကတ်`;
+      document.getElementById("statMonthMoney").textContent = `${fmt(monthMoney)} Ks`;
+      document.getElementById("statCodesUsed").textContent = `${fmt(totalCodesUsed)} / ${fmt(allCodes.length)}`;
+      document.getElementById("statInStock").textContent = `${fmt(totalStock)} ကတ်`;
+
+      const storeCardsHtml = db.stores.map(s => {
+        const cs = getStoreCodeStats(s.id);
+        const sMonthSettles = monthSettles.filter(h => h.storeId === s.id);
+        const sMonthSold = sMonthSettles.reduce((a, h) => a + h.sold, 0);
+        const sMonthMoney = sMonthSettles.reduce((a, h) => a + h.net, 0);
+        const sAllSettled = settles.filter(h => h.storeId === s.id).reduce((a, h) => a + h.sold, 0);
+
+        return `
+          <div class="store-item">
+            <div class="store-top">
+              <div>
+                <div class="store-name">${s.name}</div>
+                <div class="store-sub">${s.phone || "စုစုပေါင်း ငွေရှင်းပြီး: " + fmt(sAllSettled) + " ကတ်"}</div>
+              </div>
+              <div class="store-btns">
+                <button class="btn btn-outline-blue btn-sm" onclick="viewStoreCodes('${s.id}', 'used')">🔍 ကုဒ်ကြည့်</button>
+                <button class="btn btn-success btn-sm" onclick="goSettle('${s.id}')">💰 ငွေရှင်း</button>
+              </div>
+            </div>
+            <div class="metrics-3">
+              <div class="m-box">ပေးထားကုဒ်<strong>${fmt(cs.total)}</strong></div>
+              <div class="m-box used">သုံးပြီးကုဒ်<strong>${fmt(cs.used)}</strong></div>
+              <div class="m-box rem">လက်ကျန်ကတ်<strong>${fmt(s.stock)}</strong></div>
+            </div>
+            <div class="month-bar">
+              <span>📅 ဒီလ ငွေရှင်းပြီး: <strong>${fmt(sMonthSold)} ကတ်</strong></span>
+              <strong>${fmt(sMonthMoney)} Ks</strong>
+            </div>
+          </div>`;
+      }).join("");
+
+      document.getElementById("dashboardStoreList").innerHTML = storeCardsHtml || '<div style="text-align:center; color:var(--muted); font-size:13px;">ဆိုင်မရှိသေးပါ။</div>';
+
+      document.getElementById("manageStoreList").innerHTML = db.stores.map(s => {
+        const cs = getStoreCodeStats(s.id);
+        return `
+          <div class="store-item">
+            <div class="store-top" style="margin-bottom:0;">
+              <div>
+                <div class="store-name">${s.name}</div>
+                <div class="store-sub">လက်ကျန်: ${fmt(s.stock)} ကတ် | ကုဒ်စာရင်း: ${fmt(cs.total)} (သုံးပြီး ${fmt(cs.used)})</div>
+              </div>
+              <button class="btn btn-danger btn-sm" onclick="deleteStore('${s.id}')">ဖျက်မည်</button>
+            </div>
+          </div>`;
+      }).join("");
+
+      const opts = db.stores.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
+      const selectIds = ["importStoreSelect", "settleStoreSelect", "manualIssueStoreSelect"];
+      selectIds.forEach(id => {
+        const el = document.getElementById(id);
+        const prev = el.value;
+        el.innerHTML = opts;
+        if (prev && db.stores.some(s => s.id === prev)) el.value = prev;
+      });
+
+      const prevSearchFilter = document.getElementById("searchStoreFilter").value;
+      document.getElementById("searchStoreFilter").innerHTML = '<option value="ALL">ဆိုင်အားလုံး</option>' + opts;
+      if (prevSearchFilter) document.getElementById("searchStoreFilter").value = prevSearchFilter;
+
+      const prevHistFilter = document.getElementById("histFilter").value;
+      document.getElementById("histFilter").innerHTML = '<option value="ALL">ဆိုင်အားလုံး</option>' + opts;
+      if (prevHistFilter) document.getElementById("histFilter").value = prevHistFilter;
+
+      if (!document.getElementById("importDate").value) document.getElementById("importDate").value = todayISO();
+      if (!document.getElementById("checkUsedDate").value) document.getElementById("checkUsedDate").value = todayISO();
+
+      document.getElementById("cfgPrice").value = db.settings.price;
+      document.getElementById("cfgComm").value = db.settings.defaultComm;
+
+      loadSettleStore();
+      renderSearch();
+      renderHistory();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

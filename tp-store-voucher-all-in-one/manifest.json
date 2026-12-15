@@ -1,0 +1,17 @@
+{
+  "name": "TP Store & Voucher Manager",
+  "short_name": "TP Admin",
+  "description": "Thet Paing WiFi - စတိုးဆိုင်အလိုက် ရောင်းရကတ်၊ ငွေစာရင်းနှင့် သုံးပြီးကုဒ် စီမံခန့်ခွဲမှု App",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
